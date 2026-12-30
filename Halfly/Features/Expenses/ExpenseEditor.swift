@@ -1,0 +1,176 @@
+import SwiftUI
+
+struct ExpenseEditor: View {
+    let book: Book
+    let isNew: Bool
+    @Environment(Library.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: Expense
+    @State private var input: String
+    @State private var selected: Set<Int>
+    @State private var fields: [String]
+    @State private var deleting = false
+    @FocusState private var focus: Int?
+
+    init(book: Book, expense: Expense) {
+        self.book = book
+        isNew = expense.amount == 0
+        _draft = State(initialValue: expense)
+        _input = State(initialValue: isNew ? "" : decimalText(expense.amount))
+        _selected = State(initialValue: isNew ? Set(book.people.indices) : Set(expense.shares.keys))
+        _fields = State(initialValue: book.people.indices.map { expense.shares[$0].map(decimalText) ?? "" })
+    }
+
+    private var amount: Int { cents(input) ?? 0 }
+    private var participants: [Int] { book.people.indices.filter { selected.contains($0) } }
+    private var shares: [Int:Int] {
+        if !draft.custom { return equalShares(amount, among: participants) }
+        var values = [Int:Int]()
+        for i in participants { values[i] = cents(fields[i]) }
+        return values
+    }
+
+    private var issue: String? {
+        if amount == 0 { return input.isEmpty ? "请输入支出金额" : "请输入正数，最多 8 位整数、2 位小数" }
+        if selected.isEmpty { return "请选择参与分摊的人" }
+        if draft.custom {
+            if shares.count != selected.count { return "请填写每位参与人的金额" }
+            let delta = amount - shares.values.reduce(0,+)
+            if delta != 0 { return (delta > 0 ? "还差 " : "超出 ") + money(delta) }
+        }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("支出金额（人民币）").font(.subheadline).foregroundStyle(.secondary)
+                        HStack {
+                            Text("¥").foregroundStyle(Color.brand)
+                            TextField("0.00", text: $input).keyboardType(.decimalPad).focused($focus, equals: -1)
+                                .minimumScaleFactor(0.5).accessibilityLabel("支出金额")
+                        }.font(.system(size: 38, weight: .bold, design: .rounded))
+                        Divider()
+                        TextField("备注，如晚餐、超市采购", text: $draft.note).focused($focus, equals: -2)
+                    }.panel()
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 14) {
+                        ForEach(Category.allCases, id: \.self) { category in
+                            Button { draft.category = category } label: {
+                                VStack(spacing: 5) {
+                                    CategoryBadge(category: category, selected: draft.category == category)
+                                    Text(category.rawValue).font(.caption.bold())
+                                }
+                            }.buttonStyle(.plain)
+                        }
+                    }.panel()
+                    VStack(spacing: 12) {
+                        DatePicker("日期", selection: $draft.date, in: ...Date(), displayedComponents: .date)
+                        Divider()
+                        HStack {
+                            Text("谁付的钱")
+                            Spacer()
+                            Picker("付款人", selection: $draft.payer) {
+                                ForEach(book.people.indices, id: \.self) { i in Text(book.people[i]).tag(i) }
+                            }.labelsHidden()
+                        }
+                    }.panel()
+                    splitPanel
+                    if !isNew {
+                        Button("删除这笔支出", role: .destructive) { deleting = true }.padding()
+                    }
+                }.padding(16)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.paper)
+            .navigationTitle(isNew ? "记一笔" : "编辑支出")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存", action: save).disabled(issue != nil)
+                        .foregroundStyle(issue == nil ? Color.brand : Color.secondary)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Text(issue ?? "已分摊 \(money(amount)) · \(selected.count) 人")
+                        .font(.footnote.bold()).foregroundStyle(issue == nil ? Color.brand : Color.secondary)
+                        .frame(maxWidth: .infinity)
+                    if focus != nil {
+                        Button { focus = nil } label: {
+                            Image(systemName: "keyboard.chevron.compact.down").frame(width: 44, height: 44)
+                        }.accessibilityLabel("收起键盘")
+                    }
+                }.padding(.horizontal, 16).frame(minHeight: 48).background(Color.paper)
+            }
+            .confirmationDialog("删除支出后会重新计算分账，已记录的转账仍会保留。", isPresented: $deleting, titleVisibility: .visible) {
+                Button("删除支出", role: .destructive) {
+                    var updated = book
+                    updated.expenses.removeAll { $0.id == draft.id }
+                    if library.save(updated) { dismiss() }
+                }
+            }
+            .storageAlert(library)
+            .onAppear { if isNew { focus = -1 } }
+        }
+    }
+
+    private var splitPanel: some View {
+        VStack(spacing: 15) {
+            HStack {
+                Heading(title: "谁来分摊")
+                Button(selected.count == book.people.count ? "清空" : "全选") {
+                    selected = selected.count == book.people.count ? [] : Set(book.people.indices)
+                }.font(.subheadline)
+            }
+            Picker("分摊方式", selection: $draft.custom) {
+                Text("平均分").tag(false)
+                Text("指定金额").tag(true)
+            }.pickerStyle(.segmented)
+            ForEach(book.people.indices, id: \.self) { i in
+                HStack {
+                    Button {
+                        if selected.contains(i) { selected.remove(i) } else { selected.insert(i) }
+                    } label: {
+                        HStack {
+                            Image(systemName: selected.contains(i) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(selected.contains(i) ? Color.brand : Color.gray)
+                            Portrait(name: book.people[i], index: i)
+                            Text(book.people[i]).foregroundStyle(Color.ink)
+                            Spacer()
+                        }.contentShape(Rectangle())
+                    }
+                    if selected.contains(i) {
+                        if draft.custom {
+                            TextField("0.00", text: $fields[i]).keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing).frame(width: 115)
+                                .textFieldStyle(.roundedBorder).focused($focus, equals: i)
+                                .accessibilityLabel(book.people[i] + "分摊金额")
+                        } else {
+                            Text(money(shares[i] ?? 0)).font(.subheadline.monospacedDigit())
+                        }
+                    }
+                }
+            }
+            if !draft.custom && !selected.isEmpty && amount % selected.count != 0 {
+                Text("余下的分币按成员顺序，每人多分 0.01 元。").font(.caption).foregroundStyle(.secondary)
+            }
+        }.panel()
+    }
+
+    private func save() {
+        guard issue == nil else { return }
+        var updated = book
+        draft.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        draft.shares = shares
+        draft.amount = amount
+        if let index = updated.expenses.firstIndex(where: { $0.id == draft.id }) {
+            updated.expenses[index] = draft
+        } else {
+            updated.expenses.insert(draft, at: 0)
+        }
+        if library.save(updated) { dismiss() }
+    }
+}
