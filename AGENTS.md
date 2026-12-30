@@ -4,21 +4,24 @@
 
 ## 项目说明
 
-全新 SwiftUI iPhone 应用，最低 iOS 17。每个家庭或旅行账本独立记录人民币支出，支持部分人员参与、均分和指定金额。转账只作记录。数据写入应用沙盒 Application Support 下的 books.json，不接入后端。
+全新 SwiftUI iPhone 应用，最低 iOS 17。每个家庭或旅行账本独立记录人民币支出，支持部分人员参与、均分和指定金额。转账只作记录。数据写入应用沙盒 Application Support 下的 books.json，不接入后端。首页齿轮进入设置，提供手动备份与恢复、应用锁、外观、应用图标和版本信息。
 
 ## 目录
 
 - Halfly.xcodeproj 使用文件系统同步分组，自动包含 Halfly 下的源文件和资源。
-- Halfly/App 管理应用入口和账本集合，保存成功后再发布界面状态。
-- Halfly/Core 包含金额解析、分摊、账本、结算和 JSON 读写。
+- Halfly/App 管理应用入口、账本集合和应用锁。保存或恢复成功后才发布界面状态。
+- Halfly/Core 包含金额解析、分摊、账本、结算和 JSON 读写。Backup 校验导入数据的版本、成员索引、记录标识和金额。
 - Halfly/Features/Books 负责首页、建账、成员管理和支出列表。
 - Halfly/Features/Expenses 负责记账、修改和删除支出。
 - Halfly/Features/Settlement 负责转账建议、成员明细、分享和撤销。
-- Halfly/Shared 提供颜色、按钮、头像和插画封面组件。
-- Halfly/Resources/Assets.xcassets 包含图标、品牌标志和两套封面。
-- Tests/main.swift 通过独立 Swift 程序验证核心逻辑。运行方式见 README.md。
+- Halfly/Features/Settings 负责设置列表、系统文件选择、恢复前确认和关于页。
+- Halfly/Shared 提供外观模式、主题色、按钮、头像和插画封面组件。
+- Halfly/Resources/Assets.xcassets 包含经典紫、薄荷绿应用图标及对应品牌标志和两套封面。
+- Tests/main.swift 通过独立 Swift 程序验证核心逻辑和备份还原。运行方式见 README.md。
 - 运行合记.command 用于在本机构建、安装和打开模拟器应用。
 
 金额以整数分保存。成员在数组中的位置就是账本内的身份标识，已保存的成员只能改名或在末尾追加。转账影响余额，不计入支出总额。调整这些规则前先考虑历史账本的兼容性。
 
 余额归零时为尚未结清的支出与转账分配同一批次标识，明细逐笔显示「已结清」。已结清支出禁止改删，须先撤销对应转账。无转账的自动抵消批次可从明细撤销结算，余额变化前暂停自动结清。旧账本缺少批次时仅在余额归零后补标。
+
+备份只包含账本，导入前须完整校验并明确确认覆盖。应用锁使用系统身份验证，不将锁定偏好或设备身份信息写入导出的文件。

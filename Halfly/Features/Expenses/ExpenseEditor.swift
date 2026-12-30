@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ExpenseEditor: View {
+    @Environment(\.theme) private var theme
     let book: Book
     let isNew: Bool
     @Environment(Library.self) private var library
@@ -48,7 +49,7 @@ struct ExpenseEditor: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("支出金额（人民币）").font(.subheadline).foregroundStyle(.secondary)
                         HStack {
-                            Text("¥").foregroundStyle(Color.brand)
+                            Text("¥").foregroundStyle(theme.accent)
                             TextField("0.00", text: $input).keyboardType(.decimalPad).focused($focus, equals: -1)
                                 .minimumScaleFactor(0.5).accessibilityLabel("支出金额")
                         }.font(.system(size: 38, weight: .bold, design: .rounded))
@@ -90,13 +91,13 @@ struct ExpenseEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存", action: save).disabled(issue != nil)
-                        .foregroundStyle(issue == nil ? Color.brand : Color.secondary)
+                        .foregroundStyle(issue == nil ? theme.accent : Color.secondary)
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 HStack {
                     Text(issue ?? "已分摊 \(money(amount)) · \(selected.count) 人")
-                        .font(.footnote.bold()).foregroundStyle(issue == nil ? Color.brand : Color.secondary)
+                        .font(.footnote.bold()).foregroundStyle(issue == nil ? theme.accent : Color.secondary)
                         .frame(maxWidth: .infinity)
                     if focus != nil {
                         Button { focus = nil } label: {
@@ -136,9 +137,9 @@ struct ExpenseEditor: View {
                     } label: {
                         HStack {
                             Image(systemName: selected.contains(i) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selected.contains(i) ? Color.brand : Color.gray)
+                                .foregroundStyle(selected.contains(i) ? theme.accent : Color.gray)
                             Portrait(name: book.people[i], index: i)
-                            Text(book.people[i]).foregroundStyle(Color.ink)
+                            Text(book.people[i]).foregroundStyle(Color.primary)
                             Spacer()
                         }.contentShape(Rectangle())
                     }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BookView: View {
+    @Environment(\.theme) private var theme
     let book: Book
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
@@ -57,7 +58,7 @@ struct BookView: View {
                 }.padding(.top, 6)
                 if items.isEmpty {
                     VStack(spacing: 12) {
-                        Image(systemName: "receipt").font(.largeTitle).foregroundStyle(Color.brand)
+                        Image(systemName: "receipt").font(.largeTitle).foregroundStyle(theme.accent)
                         Text(monthOnly ? "本月还没有支出" : "记下第一笔共同开销").font(.headline)
                         Text("选好谁付了钱，再勾选一起分摊的人").font(.subheadline).foregroundStyle(.secondary)
                     }.frame(maxWidth: .infinity).padding(.vertical, 22).panel()

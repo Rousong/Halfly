@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct BooksView: View {
+    @Environment(\.theme) private var theme
     @Environment(Library.self) private var library
     @State private var path = [UUID]()
+    @State private var settings = false
+    @State private var mintIcon = UIApplication.shared.alternateIconName == "MintIcon"
     @State private var creating: Book?
 
     var body: some View {
@@ -10,10 +13,16 @@ struct BooksView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(spacing: 10) {
-                        Image("Smile").resizable().accessibilityHidden(true).frame(width: 37, height: 37)
+                        Image(mintIcon ? "MintSmile" : "Smile")
+                            .resizable().accessibilityHidden(true).frame(width: 37, height: 37)
                             .clipShape(RoundedRectangle(cornerRadius: 11))
                         Text("Halfly").font(.system(size: 26, weight: .heavy, design: .rounded))
                         Spacer()
+                        Button { settings = true } label: {
+                            Image(systemName: "gearshape").font(.title2.weight(.medium))
+                                .frame(width: 44, height: 44)
+                                .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                        }.accessibilityLabel("设置")
                         if !library.books.isEmpty {
                             Menu {
                                 ForEach(Kind.allCases, id: \.self) { kind in
@@ -21,7 +30,7 @@ struct BooksView: View {
                                 }
                             } label: {
                                 Image(systemName: "plus").font(.title3.bold()).foregroundStyle(.white)
-                                    .frame(width: 44, height: 44).background(Color.brand, in: Circle())
+                                    .frame(width: 44, height: 44).background(theme.fill, in: Circle())
                             }.accessibilityLabel("新建账本")
                         }
                     }.padding(.bottom, 16)
@@ -65,10 +74,11 @@ struct BooksView: View {
                             }.buttonStyle(.plain)
                         }
                     }
-                }.padding(20).foregroundStyle(Color.ink)
+                }.padding(20).foregroundStyle(.primary)
             }
             .background(Color.paper)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $settings) { SettingsView(mintIcon: $mintIcon) }
             .navigationDestination(for: UUID.self) { id in
                 if let book = library.books.first(where: { $0.id == id }) {
                     BookView(book: book)
@@ -78,7 +88,6 @@ struct BooksView: View {
                 BookEditor(book: book, isNew: true) { path.append(book.id) }
             }
         }
-        .preferredColorScheme(.light)
     }
 
     private func create(_ kind: Kind) {

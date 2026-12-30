@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BookEditor: View {
+    @Environment(\.theme) private var theme
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State var book: Book
@@ -23,7 +24,7 @@ struct BookEditor: View {
             Form {
                 Section("账本名称") {
                     HStack {
-                        Image(systemName: book.kind == .home ? "house.fill" : "airplane").foregroundStyle(Color.brand)
+                        Image(systemName: book.kind == .home ? "house.fill" : "airplane").foregroundStyle(theme.accent)
                         TextField("例如，大理三日游", text: $book.name).focused($focused, equals: -1)
                     }
                 }
@@ -65,7 +66,7 @@ struct BookEditor: View {
                             dismiss()
                             onSave()
                         }
-                    }.disabled(invalid).foregroundStyle(invalid ? Color.secondary : Color.brand)
+                    }.disabled(invalid).foregroundStyle(invalid ? Color.secondary : theme.accent)
                 }
             }
             .storageAlert(library)

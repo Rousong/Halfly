@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CategoryBadge: View {
+    @Environment(\.theme) private var theme
     let category: Category
     var selected = false
 
@@ -21,6 +22,6 @@ struct CategoryBadge: View {
         Image(systemName: style.0).font(.headline)
             .foregroundStyle(selected ? .white : style.1)
             .frame(width: 44, height: 44)
-            .background(selected ? Color.brand : style.1.opacity(0.13), in: Circle())
+            .background(selected ? theme.fill : style.1.opacity(0.13), in: Circle())
     }
 }

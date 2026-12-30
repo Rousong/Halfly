@@ -1,14 +1,16 @@
 import SwiftUI
 
 extension Color {
-    static let brand = Color(red: 0.29, green: 0.23, blue: 0.96)
     static let ink = Color(red: 0.10, green: 0.10, blue: 0.21)
-    static let paper = Color(red: 0.967, green: 0.968, blue: 0.988)
+    static let paper = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .systemGroupedBackground :
+            UIColor(red: 0.967, green: 0.968, blue: 0.988, alpha: 1)
+    })
 }
 
 extension View {
     func panel() -> some View {
-        padding(18).background(.white, in: RoundedRectangle(cornerRadius: 22))
+        padding(18).background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
     }
 
     func storageAlert(_ library: Library) -> some View {
@@ -20,10 +22,11 @@ extension View {
 }
 
 struct MainButton: ButtonStyle {
+    @Environment(\.theme) private var theme
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.headline)
             .foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 17)
-            .background(Color.brand, in: Capsule())
+            .background(theme.fill, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -31,13 +34,14 @@ struct MainButton: ButtonStyle {
 struct Portrait: View {
     let name: String
     let index: Int
-    private let colors: [Color] = [.brand, .orange, .teal, .pink, .blue, .indigo]
+    private let colors: [Color] = [Theme.iris.fill, .orange, .teal, .pink, .blue, .indigo]
 
     var body: some View {
         Text(String(name.prefix(1))).font(.subheadline.bold())
             .foregroundStyle(Color.ink)
             .frame(width: 36, height: 36)
             .background(colors[index % colors.count].opacity(0.23), in: Circle())
+            .background(.white, in: Circle())
     }
 }
 

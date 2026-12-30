@@ -115,3 +115,34 @@ offset = try Archive.load(file)[0]
 offset.markSettled()
 precondition(offset.deleteExpense(offset.expenses[0].id))
 print("通过：已结清禁止改删、撤销后解锁、自动抵消撤销后重启可编辑")
+
+let export = Backup(books: [home, original])
+let data = try JSONEncoder().encode(export)
+let backup = try Backup.read(data)
+precondition(backup.books == [home, original])
+try Archive.save(backup.books, to: file)
+let restored = try Archive.load(file)
+precondition(restored == backup.books)
+func reject(_ books: [Book]) throws {
+    let data = try JSONEncoder().encode(Backup(books: books))
+    precondition((try? Backup.read(data)) == nil)
+}
+try reject([])
+try reject([home, home])
+var corrupt = home
+corrupt.expenses[0].payer = 3
+try reject([corrupt])
+corrupt = home
+corrupt.expenses[0].shares = [-1:1299]
+try reject([corrupt])
+corrupt.expenses[0].shares = [0:1200]
+try reject([corrupt])
+corrupt.expenses[0].shares = [0:Int.max,1:1]
+try reject([corrupt])
+corrupt = home
+corrupt.payments = [Payment(from: 0, to: 3, amount: 20)]
+try reject([corrupt])
+precondition((try? Backup.read(Data("{}".utf8))) == nil)
+let unchanged = try Archive.load(file)
+precondition(unchanged == restored)
+print("通过：备份还原保留结清状态，空文件、重复账本、无效成员和分摊错误均被拒绝")

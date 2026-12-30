@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettlementView: View {
+    @Environment(\.theme) private var theme
     let id: UUID
     let relatedBatch: UUID?
     @Environment(Library.self) private var library
@@ -20,7 +21,7 @@ struct SettlementView: View {
                                 .font(.system(.title, design: .rounded).bold())
                             Text("全部支出 \(money(book.total)) · \(book.people.count) 人").font(.subheadline)
                         }.foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(22).background(Color.brand, in: RoundedRectangle(cornerRadius: 24))
+                            .padding(22).background(theme.fill, in: RoundedRectangle(cornerRadius: 24))
                         if !suggestions.isEmpty {
                             Heading(title: "转账建议")
                             VStack(spacing: 16) {
@@ -49,7 +50,7 @@ struct SettlementView: View {
                                         Text(book.people[i]).font(.headline)
                                         Spacer()
                                         Text(status(net[i])).font(.subheadline.bold())
-                                            .foregroundStyle(net[i] > 0 ? Color.teal : net[i] < 0 ? Color.brand : .secondary)
+                                            .foregroundStyle(net[i] > 0 ? Color.teal : net[i] < 0 ? theme.accent : .secondary)
                                     }
                                     Text("垫付 \(money(paid))  ·  分摊 \(money(share))")
                                         .font(.caption).foregroundStyle(.secondary)
@@ -63,7 +64,7 @@ struct SettlementView: View {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 4) {
                                             if let relatedBatch, payment.settlement == relatedBatch {
-                                                Text("与该支出同批结清").font(.caption.bold()).foregroundStyle(Color.brand)
+                                                Text("与该支出同批结清").font(.caption.bold()).foregroundStyle(theme.accent)
                                             }
                                             details(payment, in: book)
                                             Text(payment.date, format: .dateTime.year().month().day().hour().minute())

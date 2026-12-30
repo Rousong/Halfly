@@ -97,6 +97,8 @@
             name = Debug;
             buildSettings = {
                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = MintIcon;
+                INFOPLIST_KEY_NSFaceIDUsageDescription = "使用面容 ID 解锁合记，保护你的账本和支出记录。";
                 CODE_SIGN_STYLE = Automatic;
                 CURRENT_PROJECT_VERSION = 1;
                 GENERATE_INFOPLIST_FILE = YES;
@@ -118,6 +120,8 @@
             name = Release;
             buildSettings = {
                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = MintIcon;
+                INFOPLIST_KEY_NSFaceIDUsageDescription = "使用面容 ID 解锁合记，保护你的账本和支出记录。";
                 CODE_SIGN_STYLE = Automatic;
                 CURRENT_PROJECT_VERSION = 1;
                 GENERATE_INFOPLIST_FILE = YES;
