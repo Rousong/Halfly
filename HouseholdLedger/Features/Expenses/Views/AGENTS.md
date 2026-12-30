@@ -15,6 +15,6 @@
 ```text
 Views/ # 支出功能页面目录。
 ├── AGENTS.md # Views 目录说明文档，记录目录规则、代码简介和结构。
-├── AddExpenseView.swift # 支出录入页面，基于当前账本成员处理金额、日期、类别、支付者和备注输入。
+├── AddExpenseView.swift # 支出录入页面，在单人账本中隐藏 AA 开关，并基于当前账本成员处理金额、日期、类别、支付者和备注输入。
 └── ExpenseListView.swift # 支出列表页面，按当前账本和筛选条件展示记录并支持删除。
 ```

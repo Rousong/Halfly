@@ -39,7 +39,8 @@ final class Ledger {
     var id: UUID
     var name: String
     var kind: LedgerKind
-    var participantNames: [String]
+    @Attribute(originalName: "participantNames") private var legacyParticipantNames: [String]
+    var members: [LedgerMember]?
     var createdAt: Date
 
     @Relationship(deleteRule: .cascade, inverse: \Expense.ledger)
@@ -52,7 +53,7 @@ final class Ledger {
         id: UUID = UUID(),
         name: String,
         kind: LedgerKind,
-        participantNames: [String],
+        members: [LedgerMember],
         createdAt: Date = Date(),
         expenses: [Expense] = [],
         settlements: [Settlement] = []
@@ -60,10 +61,15 @@ final class Ledger {
         self.id = id
         self.name = name
         self.kind = kind
-        self.participantNames = participantNames
+        self.legacyParticipantNames = []
+        self.members = members
         self.createdAt = createdAt
         self.expenses = expenses
         self.settlements = settlements
+    }
+
+    var participantNames: [String] {
+        members?.map(\.name) ?? legacyParticipantNames
     }
 
     var participantCount: Int {

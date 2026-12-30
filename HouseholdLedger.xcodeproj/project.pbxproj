@@ -21,6 +21,10 @@
 		110000000000000000000092 /* MetricRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000025 /* MetricRow.swift */; };
 		110000000000000000000093 /* SettlementMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000026 /* SettlementMessage.swift */; };
 		110000000000000000000094 /* LedgerFormatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000027 /* LedgerFormatters.swift */; };
+		110000000000000000000120 /* LedgerMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000130 /* LedgerMember.swift */; };
+		110000000000000000000121 /* LedgerCreationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000131 /* LedgerCreationView.swift */; };
+		110000000000000000000122 /* MemberAvatarEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000132 /* MemberAvatarEditor.swift */; };
+		110000000000000000000123 /* MemberAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110000000000000000000133 /* MemberAvatarView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +44,10 @@
 		110000000000000000000025 /* MetricRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricRow.swift; sourceTree = "<group>"; };
 		110000000000000000000026 /* SettlementMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettlementMessage.swift; sourceTree = "<group>"; };
 		110000000000000000000027 /* LedgerFormatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerFormatters.swift; sourceTree = "<group>"; };
+		110000000000000000000130 /* LedgerMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerMember.swift; sourceTree = "<group>"; };
+		110000000000000000000131 /* LedgerCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerCreationView.swift; sourceTree = "<group>"; };
+		110000000000000000000132 /* MemberAvatarEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberAvatarEditor.swift; sourceTree = "<group>"; };
+		110000000000000000000133 /* MemberAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberAvatarView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				110000000000000000000102 /* Expenses */,
+				110000000000000000000140 /* Ledgers */,
 				110000000000000000000104 /* Overview */,
 				110000000000000000000106 /* Settlements */,
 			);
@@ -113,6 +122,24 @@
 			children = (
 				110000000000000000000017 /* AddExpenseView.swift */,
 				110000000000000000000018 /* ExpenseListView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		110000000000000000000140 /* Ledgers */ = {
+			isa = PBXGroup;
+			children = (
+				110000000000000000000141 /* Views */,
+			);
+			path = Ledgers;
+			sourceTree = "<group>";
+		};
+		110000000000000000000141 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				110000000000000000000131 /* LedgerCreationView.swift */,
+				110000000000000000000132 /* MemberAvatarEditor.swift */,
+				110000000000000000000133 /* MemberAvatarView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -162,6 +189,7 @@
 		110000000000000000000109 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				110000000000000000000130 /* LedgerMember.swift */,
 				110000000000000000000014 /* Models.swift */,
 			);
 			path = Models;
@@ -288,6 +316,10 @@
 				110000000000000000000009 /* SettlementManagementView.swift in Sources */,
 				110000000000000000000010 /* RecentSettlementsSection.swift in Sources */,
 				110000000000000000000003 /* LedgerStore.swift in Sources */,
+				110000000000000000000120 /* LedgerMember.swift in Sources */,
+				110000000000000000000121 /* LedgerCreationView.swift in Sources */,
+				110000000000000000000122 /* MemberAvatarEditor.swift in Sources */,
+				110000000000000000000123 /* MemberAvatarView.swift in Sources */,
 				110000000000000000000004 /* Models.swift in Sources */,
 				110000000000000000000090 /* SummarySection.swift in Sources */,
 				110000000000000000000091 /* ExpenseRow.swift in Sources */,

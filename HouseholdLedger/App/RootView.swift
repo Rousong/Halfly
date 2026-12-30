@@ -57,9 +57,24 @@ private struct LedgerManagementView: View {
                             Text("\(currentLedger.kind.rawValue) · \(currentLedger.participantCount) 人")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
-                            Text(currentLedger.participantNames.joined(separator: "、"))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            if let members = currentLedger.members {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 14) {
+                                        ForEach(members) { member in
+                                            VStack {
+                                                MemberAvatarView(avatar: member.avatar)
+                                                    .frame(width: 48, height: 48)
+                                                Text(member.name).font(.caption)
+                                            }
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            } else {
+                                Text(currentLedger.participantNames.joined(separator: "、"))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                         .padding(.vertical, 4)
                     }
@@ -102,63 +117,6 @@ private struct LedgerManagementView: View {
                         isPresentingLedgerSheet = true
                     } label: {
                         Label("新建账本", systemImage: "plus")
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct LedgerCreationView: View {
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var store: LedgerStore
-
-    @State private var participantCount = 2
-    @State private var kind: LedgerKind = .household
-
-    private var previewParticipantNames: [String] {
-        kind.defaultParticipantNames(count: participantCount)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("账本人数") {
-                    Stepper("这是一个 \(participantCount) 人账本", value: $participantCount, in: 2...12)
-                }
-
-                Section("账本性质") {
-                    Picker("性质", selection: $kind) {
-                        ForEach(LedgerKind.allCases) { item in
-                            Text(item.rawValue).tag(item)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                }
-
-                Section("成员预览") {
-                    Text(previewParticipantNames.joined(separator: "、"))
-                        .foregroundStyle(.secondary)
-                }
-
-                Section {
-                    Button {
-                        store.createLedger(participantCount: participantCount, kind: kind)
-                        dismiss()
-                    } label: {
-                        Label("创建账本", systemImage: "checkmark")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            }
-            .navigationTitle("新建账本")
-            .toolbar {
-                if !store.ledgers.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("取消") {
-                            dismiss()
-                        }
                     }
                 }
             }

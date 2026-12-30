@@ -8,7 +8,7 @@
 
 ## 代码简介
 
-此目录存放 iOS App 的 SwiftUI 源码和应用资源，按 App、Features、Core、Shared、Resources 分层组织。当前负责多账本数据模型、SwiftData 持久化、账本创建与切换、支出录入、列表、双人账本概览、双人账本结清界面和 App 图标资源。
+此目录存放 iOS App 的 SwiftUI 源码和应用资源，按 App、Features、Core、Shared、Resources 分层组织。当前负责多账本数据模型、SwiftData 持久化、账本创建与切换、成员命名和卡通形象编辑、支出录入、列表、双人账本概览、双人账本结清界面和 App 图标资源。
 
 ## 目录结构
 
@@ -23,6 +23,7 @@ HouseholdLedger/ # SwiftUI 应用源码和资源目录。
 │   ├── AGENTS.md # Core 目录说明文档，记录目录规则、代码简介和结构。
 │   ├── Models/ # 账本领域模型目录。
 │   │   ├── AGENTS.md # Models 目录说明文档，记录目录规则、代码简介和结构。
+│   │   ├── LedgerMember.swift # 成员身份、名称与可随机生成的卡通形象配置。
 │   │   └── Models.swift # SwiftData 账本、支出、结清、筛选条件和双人 AA 汇总模型定义。
 │   └── Persistence/ # SwiftData 持久化和状态管理目录。
 │       ├── AGENTS.md # Persistence 目录说明文档，记录目录规则、代码简介和结构。
@@ -35,6 +36,8 @@ HouseholdLedger/ # SwiftUI 应用源码和资源目录。
 │   │       ├── AGENTS.md # Views 目录说明文档，记录目录规则、代码简介和结构。
 │   │       ├── AddExpenseView.swift # 支出录入页面，基于当前账本成员选择支付者并处理金额、日期、类别和备注输入。
 │   │       └── ExpenseListView.swift # 支出列表页面，按当前账本和筛选条件展示记录并支持删除。
+│   ├── Ledgers/ # 账本创建与成员形象编辑。
+│   │   └── Views/ # 创建表单、形象选择页与头像预览组件。
 │   ├── Overview/ # 双人账本概览功能目录。
 │   │   ├── AGENTS.md # Overview 目录说明文档，记录目录规则、代码简介和结构。
 │   │   └── Views/ # 概览功能页面目录。

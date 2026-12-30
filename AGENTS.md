@@ -8,7 +8,7 @@
 
 ## 代码简介
 
-这是一个基于 SwiftUI 的 iOS 家庭记账应用。当前核心功能包括多账本创建与切换、按账本人数和性质初始化成员、支出录入、支出列表查看、双人账本 AA 支出结清计算、结清记录查询、基于 SwiftData 的本地持久化，以及应用图标资源配置。源码已按 App、Features、Core、Shared、Resources 分层组织。根目录的 `prototype-design/` 存放单文件 HTML/CSS/JavaScript 高保真 iOS UI 原型和对应功能规格，用于本地预览家庭记账应用的屏幕方案、交互质感、首页 Logo 顶栏与账本切换、创建账本时的人数与成员形象设置流程，以及未来业务实现要求。根目录的 `vercel.json` 为静态原型部署提供根路径重写配置，`.vercelignore` 将 Vercel 发布范围限制为原型目录和部署配置。
+这是一个基于 SwiftUI 的 iOS 家庭记账应用。当前核心功能包括多账本创建与切换、1～12 人账本的成员命名和卡通形象编辑、支出录入、支出列表查看、双人账本 AA 支出结清计算、结清记录查询、基于 SwiftData 的本地持久化，以及应用图标资源配置。源码已按 App、Features、Core、Shared、Resources 分层组织。根目录的 `prototype-design/` 存放单文件 HTML/CSS/JavaScript 高保真 iOS UI 原型和对应功能规格，用于本地预览家庭记账应用的屏幕方案、交互质感、首页 Logo 顶栏与账本切换、创建账本时的人数与独立成员卡通形象设置流程，以及未来业务实现要求。根目录的 `vercel.json` 为静态原型部署提供根路径重写配置，`.vercelignore` 将 Vercel 发布范围限制为原型目录和部署配置。
 
 ## 目录结构
 
@@ -32,9 +32,10 @@
 │   │   ├── AGENTS.md # Core 目录说明文档，记录目录规则、代码简介和结构。
 │   │   ├── Models/ # 账本领域模型目录。
 │   │   └── Persistence/ # SwiftData 持久化和账本状态管理目录。
-│   ├── Features/ # 用户可见功能目录，按支出、概览和结清组织页面。
+│   ├── Features/ # 用户可见功能目录，按账本、支出、概览和结清组织页面。
 │   │   ├── AGENTS.md # Features 目录说明文档，记录目录规则、代码简介和结构。
 │   │   ├── Expenses/ # 基于当前账本的支出录入和支出列表功能目录。
+│   │   ├── Ledgers/ # 原生账本创建、成员形象选择和头像绘制。
 │   │   ├── Overview/ # 双人账本概览功能目录。
 │   │   └── Settlements/ # 双人账本 AA 结清管理和结清记录功能目录。
 │   ├── Resources/ # 应用静态资源目录，包含 App 图标资源集。

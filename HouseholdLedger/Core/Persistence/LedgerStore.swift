@@ -4,12 +4,18 @@ import SwiftData
 @MainActor
 final class LedgerStore: ObservableObject {
     enum LedgerError: LocalizedError {
+        case emptyMemberName
+        case duplicateMemberName
         case noUnsettledSharedExpenses
         case noSelectedLedger
         case unsupportedSettlementParticipants
 
         var errorDescription: String? {
             switch self {
+            case .emptyMemberName:
+                return "请填写每位成员的名称"
+            case .duplicateMemberName:
+                return "成员名称不能重复，请为同名成员设置不同的昵称"
             case .noUnsettledSharedExpenses:
                 return "没有可结清的 AA 支出"
             case .noSelectedLedger:
@@ -45,16 +51,32 @@ final class LedgerStore: ObservableObject {
         return ledgers.first(where: { $0.id == selectedLedgerID }) ?? ledgers.first
     }
 
-    func createLedger(participantCount: Int, kind: LedgerKind) {
+    func createLedger(name: String, kind: LedgerKind, members: [LedgerMember]) throws {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var members = members
+        var names = Set<String>()
+        for index in members.indices {
+            let memberName = members[index].name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !memberName.isEmpty else { throw LedgerError.emptyMemberName }
+            guard names.insert(memberName).inserted else { throw LedgerError.duplicateMemberName }
+            members[index].name = memberName
+        }
+
         let ledger = Ledger(
-            name: nextLedgerName(for: kind),
+            name: name.isEmpty ? nextLedgerName(for: kind) : name,
             kind: kind,
-            participantNames: kind.defaultParticipantNames(count: participantCount)
+            members: members
         )
         modelContext.insert(ledger)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.delete(ledger)
+            throw error
+        }
         selectedLedgerID = ledger.id
         persistSelection()
-        saveAndRefresh()
+        reloadLedgers()
     }
 
     func selectLedger(id: UUID) {

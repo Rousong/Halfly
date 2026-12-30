@@ -57,7 +57,7 @@ struct OverviewView: View {
 
                             Section {
                                 ContentUnavailableView(
-                                    "多人账本暂不提供双人 AA 概览",
+                                    "当前仅支持两人账本 AA 概览",
                                     systemImage: "person.3"
                                 )
                             }

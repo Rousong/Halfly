@@ -7,7 +7,7 @@ struct AddExpenseView: View {
     @EnvironmentObject private var store: LedgerStore
     @State private var amountText = ""
     @State private var expenseDate = Date()
-    @State private var isShared = true
+    @State private var shareEnabled = true
     @State private var category = sharedCategories[0]
     @State private var payerName = ""
     @State private var memo = ""
@@ -15,6 +15,10 @@ struct AddExpenseView: View {
 
     private var currentLedger: Ledger? {
         store.currentLedger
+    }
+
+    private var isShared: Bool {
+        shareEnabled && currentLedger?.participantCount != 1
     }
 
     private var categories: [String] {
@@ -39,10 +43,9 @@ struct AddExpenseView: View {
 
                             DatePicker("日期", selection: $expenseDate, displayedComponents: .date)
 
-                            Toggle("AA 平摊", isOn: $isShared)
-                                .onChange(of: isShared) { _, newValue in
-                                    category = newValue ? sharedCategories[0] : personalCategories[0]
-                                }
+                            if currentLedger.participantCount > 1 {
+                                Toggle("AA 平摊", isOn: $shareEnabled)
+                            }
 
                             Picker("类别", selection: $category) {
                                 ForEach(categories, id: \.self) { item in
@@ -82,6 +85,9 @@ struct AddExpenseView: View {
                 Button("好", role: .cancel) {}
             } message: {
                 Text(alertMessage ?? "")
+            }
+            .onChange(of: isShared, initial: true) { _, _ in
+                if !categories.contains(category) { category = categories[0] }
             }
             .onAppear(perform: syncPayerSelection)
             .onChange(of: store.selectedLedgerID) { _, _ in
