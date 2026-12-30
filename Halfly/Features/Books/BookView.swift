@@ -7,6 +7,8 @@ struct BookView: View {
     @State private var managing = false
     @State private var deleting = false
     @State private var editing: Expense?
+    @State private var lockedBatch: UUID?
+    @State private var relatedBatch: UUID?
     @State private var settling = false
     @State private var monthOnly = false
 
@@ -33,7 +35,7 @@ struct BookView: View {
                         }
                     }.padding(.top, 3)
                 }
-                Button { settling = true } label: {
+                Button { relatedBatch = nil; settling = true } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "arrow.left.arrow.right").font(.headline)
                             .frame(width: 42, height: 42).background(.white.opacity(0.16), in: Circle())
@@ -66,7 +68,10 @@ struct BookView: View {
                             .font(.subheadline.bold()).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(groups[day] ?? []) { item in
-                            Button { editing = item } label: {
+                            Button {
+                                if let batch = item.settlement { lockedBatch = batch }
+                                else { editing = item }
+                            } label: {
                                 HStack(spacing: 12) {
                                     CategoryBadge(category: item.category)
                                     VStack(alignment: .leading, spacing: 5) {
@@ -75,8 +80,15 @@ struct BookView: View {
                                             .font(.caption).foregroundStyle(.secondary)
                                     }.lineLimit(1)
                                     Spacer(minLength: 0)
-                                    Text(money(item.amount)).font(.system(.headline, design: .rounded))
-                                        .lineLimit(1).minimumScaleFactor(0.65)
+                                    VStack(alignment: .trailing, spacing: 4) {
+                                        Text(money(item.amount)).font(.system(.headline, design: .rounded))
+                                            .lineLimit(1).minimumScaleFactor(0.65)
+                                        if item.settlement != nil {
+                                            Label("已结清", systemImage: "checkmark.circle.fill")
+                                                .font(.caption2.bold()).foregroundStyle(.teal)
+                                                .fixedSize()
+                                        }
+                                    }
                                 }.contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }
@@ -104,9 +116,30 @@ struct BookView: View {
                 if library.save(book, deleting: true) { dismiss() }
             }
         }
+        .alert("这笔支出已结清", isPresented: Binding(
+            get: { lockedBatch != nil },
+            set: { if !$0 { lockedBatch = nil } }
+        ), presenting: lockedBatch) { batch in
+            if book.payments.contains(where: { $0.settlement == batch }) {
+                Button("前往分账结算") { relatedBatch = batch; settling = true }
+            } else {
+                Button("撤销本批结算", role: .destructive) {
+                    var updated = book
+                    updated.reopen(batch)
+                    library.save(updated)
+                }
+            }
+            Button("取消", role: .cancel) {}
+        } message: { batch in
+            if book.payments.contains(where: { $0.settlement == batch }) {
+                Text("请先在转账记录中撤销对应的转账，再修改或删除这笔支出。")
+            } else {
+                Text("本批支出自动抵消，无需转账。撤销结算后才能修改或删除本批支出。")
+            }
+        }
         .sheet(isPresented: $managing) { BookEditor(book: book) }
         .sheet(item: $editing) { ExpenseEditor(book: book, expense: $0) }
-        .sheet(isPresented: $settling) { SettlementView(id: book.id) }
+        .sheet(isPresented: $settling) { SettlementView(id: book.id, relatedBatch: relatedBatch) }
         .storageAlert(library)
     }
 }

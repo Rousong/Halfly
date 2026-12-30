@@ -12,6 +12,7 @@ final class Library {
     func reload() {
         do {
             books = try Archive.load(url)
+            for i in books.indices { books[i].markSettled() }
             loadFailed = false
         } catch { loadFailed = true }
     }
@@ -19,6 +20,8 @@ final class Library {
     @discardableResult
     func save(_ book: Book, deleting: Bool = false) -> Bool {
         guard !loadFailed else { return false }
+        var book = book
+        book.markSettled()
         var next = books
         if deleting { next.removeAll { $0.id == book.id } }
         else if let index = books.firstIndex(where: { $0.id == book.id }) { next[index] = book }

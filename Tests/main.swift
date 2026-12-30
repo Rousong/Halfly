@@ -69,3 +69,49 @@ do {
     fatalError("损坏文件不能当作新账本打开")
 } catch is DecodingError {}
 print("通过：三人旅行示例、结算后删账、金额显示、损坏文件保护")
+
+var rounds = Book(kind: .home, name: "结清标记", people: ["甲","乙","丙"])
+rounds.expenses = [Expense(amount: 300, payer: 0, shares: equalShares(300, among: [0,1,2]))]
+rounds.payments.append(rounds.suggestions[0])
+rounds.markSettled()
+precondition(rounds.expenses[0].settlement == nil)
+rounds.payments += rounds.suggestions
+rounds.markSettled()
+let firstRound = rounds.expenses[0].settlement
+precondition(firstRound != nil)
+rounds.expenses.append(Expense(amount: 200, payer: 1, shares: [0:100,1:100]))
+rounds.markSettled()
+try Archive.save([rounds], to: file)
+rounds = try Archive.load(file)[0]
+precondition(rounds.expenses.map(\.settlement) == [firstRound, nil])
+rounds.payments += rounds.suggestions
+rounds.markSettled()
+precondition(rounds.expenses[1].settlement != nil && rounds.expenses[1].settlement != firstRound)
+rounds.reopen(rounds.payments.removeLast().settlement)
+rounds.markSettled()
+precondition(rounds.expenses.map(\.settlement) == [firstRound, nil])
+print("通过：部分转账、分批结清、新增支出、重启和撤销标记")
+
+let original = rounds
+var changed = rounds.expenses[0]
+changed.note = "修改备注"
+precondition(!rounds.replaceExpense(changed))
+precondition(!rounds.deleteExpense(changed.id))
+precondition(rounds == original)
+let payment = rounds.payments.removeLast()
+rounds.reopen(payment.settlement)
+changed.settlement = nil
+precondition(rounds.replaceExpense(changed))
+precondition(rounds.deleteExpense(changed.id))
+
+var offset = Book(kind: .home, name: "抵消", people: ["甲","乙"])
+offset.expenses = [0,1].map { Expense(amount: 100, payer: $0, shares: [0:50,1:50]) }
+offset.markSettled()
+precondition(!offset.deleteExpense(offset.expenses[0].id))
+offset.reopen(offset.expenses[0].settlement)
+offset.markSettled()
+try Archive.save([offset], to: file)
+offset = try Archive.load(file)[0]
+offset.markSettled()
+precondition(offset.deleteExpense(offset.expenses[0].id))
+print("通过：已结清禁止改删、撤销后解锁、自动抵消撤销后重启可编辑")

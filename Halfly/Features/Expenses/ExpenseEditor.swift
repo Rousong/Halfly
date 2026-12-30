@@ -107,8 +107,8 @@ struct ExpenseEditor: View {
             }
             .confirmationDialog("删除支出后会重新计算分账，已记录的转账仍会保留。", isPresented: $deleting, titleVisibility: .visible) {
                 Button("删除支出", role: .destructive) {
-                    var updated = book
-                    updated.expenses.removeAll { $0.id == draft.id }
+                    guard var updated = library.books.first(where: { $0.id == book.id }),
+                          updated.deleteExpense(draft.id) else { return }
                     if library.save(updated) { dismiss() }
                 }
             }
@@ -161,15 +161,14 @@ struct ExpenseEditor: View {
     }
 
     private func save() {
-        guard issue == nil else { return }
-        var updated = book
+        guard issue == nil, var updated = library.books.first(where: { $0.id == book.id }) else { return }
         draft.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
         draft.shares = shares
         draft.amount = amount
-        if let index = updated.expenses.firstIndex(where: { $0.id == draft.id }) {
-            updated.expenses[index] = draft
-        } else {
+        if isNew {
             updated.expenses.insert(draft, at: 0)
+        } else if !updated.replaceExpense(draft) {
+            return
         }
         if library.save(updated) { dismiss() }
     }

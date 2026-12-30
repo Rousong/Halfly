@@ -39,6 +39,7 @@ enum Category: String, Codable, CaseIterable {
 struct Expense: Identifiable, Codable, Equatable {
     var id = UUID()
     var date = Date()
+    var settlement: UUID?
     var category = Category.food
     var note = ""
     var amount: Int
@@ -51,6 +52,7 @@ struct Expense: Identifiable, Codable, Equatable {
 struct Payment: Identifiable, Codable, Equatable {
     var id = UUID()
     var date = Date()
+    var settlement: UUID?
     let from: Int
     let to: Int
     let amount: Int
@@ -64,6 +66,7 @@ struct Book: Identifiable, Codable, Equatable {
     var people: [String]
     var expenses: [Expense] = []
     var payments: [Payment] = []
+    private(set) var automaticSettlementPaused: Bool?
 
     var total: Int { expenses.reduce(0) { $0 + $1.amount } }
 
@@ -78,6 +81,49 @@ struct Book: Identifiable, Codable, Equatable {
             net[transfer.to] -= transfer.amount
         }
         return net
+    }
+
+    mutating func replaceExpense(_ expense: Expense) -> Bool {
+        guard let i = expenses.firstIndex(where: { $0.id == expense.id }),
+              expenses[i].settlement == nil, expense.settlement == nil else { return false }
+        expenses[i] = expense
+        return true
+    }
+
+    mutating func deleteExpense(_ id: UUID) -> Bool {
+        guard let i = expenses.firstIndex(where: { $0.id == id }),
+              expenses[i].settlement == nil else { return false }
+        expenses.remove(at: i)
+        return true
+    }
+
+    mutating func markSettled() {
+        guard balances.allSatisfy({ $0 == 0 }), !expenses.isEmpty else {
+            automaticSettlementPaused = nil
+            return
+        }
+        guard automaticSettlementPaused != true else { return }
+        let batch = UUID()
+        for i in expenses.indices where expenses[i].settlement == nil {
+            expenses[i].settlement = batch
+        }
+        for i in payments.indices where payments[i].settlement == nil {
+            payments[i].settlement = batch
+        }
+    }
+
+    mutating func reopen(_ batch: UUID?) {
+        guard let batch else { return }
+        // 没有转账可撤销时，避免保存或重启立刻把零余额的支出锁回去。
+        if !payments.contains(where: { $0.settlement == batch }) {
+            automaticSettlementPaused = true
+        }
+        for i in expenses.indices where expenses[i].settlement == batch {
+            expenses[i].settlement = nil
+        }
+        for i in payments.indices where payments[i].settlement == batch {
+            payments[i].settlement = nil
+        }
     }
 
     var suggestions: [Payment] {

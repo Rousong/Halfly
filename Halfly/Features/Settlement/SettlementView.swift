@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettlementView: View {
     let id: UUID
+    let relatedBatch: UUID?
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var pending: Payment?
@@ -61,6 +62,9 @@ struct SettlementView: View {
                                 ForEach(book.payments.reversed()) { payment in
                                     HStack {
                                         VStack(alignment: .leading, spacing: 4) {
+                                            if let relatedBatch, payment.settlement == relatedBatch {
+                                                Text("与该支出同批结清").font(.caption.bold()).foregroundStyle(Color.brand)
+                                            }
                                             details(payment, in: book)
                                             Text(payment.date, format: .dateTime.year().month().day().hour().minute())
                                                 .font(.caption).foregroundStyle(.secondary)
@@ -85,7 +89,10 @@ struct SettlementView: View {
                     let undo = book.payments.contains(transfer)
                     Button(undo ? "撤销记录" : "确认已转") {
                         var next = book
-                        if undo { next.payments.removeAll { $0.id == transfer.id } }
+                        if undo {
+                            next.reopen(transfer.settlement)
+                            next.payments.removeAll { $0.id == transfer.id }
+                        }
                         else { next.payments.append(Payment(from: transfer.from, to: transfer.to, amount: transfer.amount)) }
                         library.save(next)
                     }
