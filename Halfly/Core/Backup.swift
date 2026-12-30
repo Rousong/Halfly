@@ -6,7 +6,7 @@ struct Backup: Codable {
     let books: [Book]
 
     init(books: [Book]) {
-        version = 1
+        version = 2
         createdAt = Date()
         self.books = books
     }
@@ -14,7 +14,7 @@ struct Backup: Codable {
     static func read(_ data: Data) throws -> Backup {
         let backup = try JSONDecoder().decode(Backup.self, from: data)
         let books = backup.books
-        guard backup.version == 1, !books.isEmpty,
+        guard (1...2).contains(backup.version), !books.isEmpty,
               Set(books.map(\.id)).count == books.count,
               books.allSatisfy(valid) else { throw CocoaError(.fileReadCorruptFile) }
         return backup
@@ -24,13 +24,14 @@ struct Backup: Codable {
     private static func valid(_ book: Book) -> Bool {
         let indices = book.people.indices
         guard indices.count >= 2, Set(book.people).count == indices.count,
-              !book.people.contains(""), !book.name.isEmpty,
+              !book.people.contains(""), !book.name.isEmpty, Category.valid(book.categories),
               Set(book.expenses.map(\.id)).count == book.expenses.count,
               Set(book.payments.map(\.id)).count == book.payments.count else { return false }
 
         var remaining = Int.max
         for expense in book.expenses {
-            guard indices.contains(expense.payer), (1...9_999_999_999).contains(expense.amount),
+            guard !expense.category.name.isEmpty,
+                  indices.contains(expense.payer), (1...9_999_999_999).contains(expense.amount),
                   expense.amount <= remaining else { return false }
             var due = expense.amount
             for (person, share) in expense.shares {

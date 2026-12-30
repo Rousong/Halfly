@@ -146,3 +146,42 @@ precondition((try? Backup.read(Data("{}".utf8))) == nil)
 let unchanged = try Archive.load(file)
 precondition(unchanged == restored)
 print("通过：备份还原保留结清状态，空文件、重复账本、无效成员和分摊错误均被拒绝")
+
+let legacy = Data("""
+{"version":1,"createdAt":0,"books":[{"id":"00000000-0000-0000-0000-000000000001",
+"kind":"家庭","name":"旧账","people":["甲","乙"],"payments":[],"expenses":[
+{"id":"00000000-0000-0000-0000-000000000002","date":0,"category":"日用","note":"",
+"amount":500,"payer":0,"shares":{"0":250,"1":250},"custom":false}]}]}
+""".utf8)
+var family = try Backup.read(legacy).books[0]
+precondition(family.categories.map(\.name) == ["餐饮","交通","住宿","购物","日用","玩乐","居家","其他"])
+precondition(family.expenses[0].category == Category(.daily))
+let otherFamily = Book(kind: .home, name: "父母家", people: ["甲","乙"])
+let utilities = Category.suggestions(for: .home)
+precondition(utilities.map(\.name) == ["电费","网费","瓦斯","保险"])
+let power = Category(.power, name: "  峰谷电费 ")
+precondition(power.name == "峰谷电费")
+precondition(family.setCategories([power] + utilities + family.categories))
+precondition(otherFamily.categories == Category.defaults && trip.categories == Category.defaults)
+precondition(!family.setCategories([]))
+precondition(!family.setCategories([Category(.water, name: "  ")]))
+precondition(!family.setCategories([power, Category(.gas, name: "峰谷电费")]))
+precondition(family.categories.first == power)
+family.expenses.append(Expense(category: power, amount: 900, payer: 1, shares: [0:450,1:450]))
+family.payments = family.suggestions
+family.markSettled()
+let history = family.expenses
+precondition(family.setCategories([Category(.water), Category(.power, name: "夜间用电")]))
+precondition(family.expenses == history && family.expenses[1].title == "峰谷电费")
+precondition(family.expenses[1].settlement != nil && !family.deleteExpense(family.expenses[1].id))
+let customized = [family, otherFamily, trip]
+try Archive.save(customized, to: file)
+let savedCategories = try Archive.load(file)
+let importCategories = try Backup.read(JSONEncoder().encode(Backup(books: savedCategories)))
+precondition(importCategories.version == 2 && importCategories.books == customized)
+try reject([Book(kind: .home, name: "空列表", people: ["甲","乙"], customCategories: [])])
+try reject([Book(kind: .home, name: "重复分类", people: ["甲","乙"], customCategories: [power,power])])
+corrupt = family
+corrupt.expenses[0].category = Category(.tag, name: " ")
+try reject([corrupt])
+print("通过：旧版分类、家庭常用分类、同类与跨类型账本隔离、重名和空分类、历史结清保护、保存与恢复")

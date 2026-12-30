@@ -3,7 +3,8 @@ import SwiftUI
 struct ExpenseEditor: View {
     @Environment(\.theme) private var theme
     let book: Book
-    let isNew: Bool
+    let originalCategory: Category?
+    private var isNew: Bool { originalCategory == nil }
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Expense
@@ -11,12 +12,16 @@ struct ExpenseEditor: View {
     @State private var selected: Set<Int>
     @State private var fields: [String]
     @State private var deleting = false
+    @State private var managingCategories = false
     @FocusState private var focus: Int?
 
     init(book: Book, expense: Expense) {
         self.book = book
-        isNew = expense.amount == 0
-        _draft = State(initialValue: expense)
+        let isNew = expense.amount == 0
+        originalCategory = isNew ? nil : expense.category
+        var initial = expense
+        if isNew, let first = book.categories.first { initial.category = first }
+        _draft = State(initialValue: initial)
         _input = State(initialValue: isNew ? "" : decimalText(expense.amount))
         _selected = State(initialValue: isNew ? Set(book.people.indices) : Set(expense.shares.keys))
         _fields = State(initialValue: book.people.indices.map { expense.shares[$0].map(decimalText) ?? "" })
@@ -56,16 +61,7 @@ struct ExpenseEditor: View {
                         Divider()
                         TextField("备注，如晚餐、超市采购", text: $draft.note).focused($focus, equals: -2)
                     }.panel()
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 14) {
-                        ForEach(Category.allCases, id: \.self) { category in
-                            Button { draft.category = category } label: {
-                                VStack(spacing: 5) {
-                                    CategoryBadge(category: category, selected: draft.category == category)
-                                    Text(category.rawValue).font(.caption.bold())
-                                }
-                            }.buttonStyle(.plain)
-                        }
-                    }.panel()
+                    categoryPanel
                     VStack(spacing: 12) {
                         DatePicker("日期", selection: $draft.date, in: ...Date(), displayedComponents: .date)
                         Divider()
@@ -115,6 +111,53 @@ struct ExpenseEditor: View {
             }
             .storageAlert(library)
             .onAppear { if isNew { focus = -1 } }
+        }
+    }
+
+    private var categoryPanel: some View {
+        let categories = library.books.first { $0.id == book.id }?.categories ?? book.categories
+        return VStack(spacing: 14) {
+            HStack {
+                Text("支出分类").font(.headline)
+                Spacer()
+                Button {
+                    focus = nil
+                    managingCategories = true
+                } label: {
+                    Label("管理分类", systemImage: "slider.horizontal.3").font(.subheadline.weight(.medium))
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 14) {
+                ForEach(categories, id: \.self) { category in
+                    let selected = draft.category == category
+                    Button { draft.category = category } label: {
+                        VStack(spacing: 5) {
+                            CategoryBadge(category: category, selected: selected)
+                            Text(category.name).font(.caption.bold()).lineLimit(2).minimumScaleFactor(0.8)
+                                .foregroundStyle(selected ? theme.accent : Color.primary)
+                        }.frame(maxWidth: .infinity).contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            if let originalCategory, !categories.contains(originalCategory) {
+                Divider()
+                Button { draft.category = originalCategory } label: {
+                    HStack {
+                        CategoryBadge(category: originalCategory)
+                        Text("原分类 · \(originalCategory.name)").font(.subheadline)
+                        Spacer()
+                        if draft.category == originalCategory {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+                        }
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityAddTraits(draft.category == originalCategory ? .isSelected : [])
+            }
+        }
+        .panel()
+        .sheet(isPresented: $managingCategories) {
+            CategoryManager(book: book, categories: categories, selection: draft.category) { selected in
+                if draft.category != originalCategory { draft.category = selected }
+            }
         }
     }
 

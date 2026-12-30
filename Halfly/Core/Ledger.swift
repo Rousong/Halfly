@@ -31,22 +31,17 @@ enum Kind: String, Codable, CaseIterable {
     case home = "家庭", trip = "旅行"
 }
 
-enum Category: String, Codable, CaseIterable {
-    case food = "餐饮", ride = "交通", stay = "住宿", shopping = "购物"
-    case daily = "日用", fun = "玩乐", rent = "居家", other = "其他"
-}
-
 struct Expense: Identifiable, Codable, Equatable {
     var id = UUID()
     var date = Date()
     var settlement: UUID?
-    var category = Category.food
+    var category = Category(.food)
     var note = ""
     var amount: Int
     var payer: Int
     var shares: [Int:Int]
     var custom = false
-    var title: String { note.isEmpty ? category.rawValue : note }
+    var title: String { note.isEmpty ? category.name : note }
 }
 
 struct Payment: Identifiable, Codable, Equatable {
@@ -67,6 +62,15 @@ struct Book: Identifiable, Codable, Equatable {
     var expenses: [Expense] = []
     var payments: [Payment] = []
     private(set) var automaticSettlementPaused: Bool?
+    private(set) var customCategories: [Category]?
+
+    var categories: [Category] { customCategories ?? Category.defaults }
+
+    mutating func setCategories(_ categories: [Category]) -> Bool {
+        guard Category.valid(categories) else { return false }
+        customCategories = categories
+        return true
+    }
 
     var total: Int { expenses.reduce(0) { $0 + $1.amount } }
 
