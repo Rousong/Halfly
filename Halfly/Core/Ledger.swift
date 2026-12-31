@@ -29,6 +29,8 @@ func equalShares(_ amount: Int, among people: [Int]) -> [Int:Int] {
 
 enum Kind: String, Codable, CaseIterable {
     case home = "家庭", trip = "旅行"
+
+    var defaultCover: BookCover { .art(self == .home ? .home : .trip) }
 }
 
 struct Expense: Identifiable, Codable, Equatable {
@@ -63,7 +65,9 @@ struct Book: Identifiable, Codable, Equatable {
     var payments: [Payment] = []
     private(set) var automaticSettlementPaused: Bool?
     private(set) var customCategories: [Category]?
+    var cover: BookCover?
 
+    var displayCover: BookCover { cover ?? kind.defaultCover }
     var categories: [Category] { customCategories ?? Category.defaults }
 
     mutating func setCategories(_ categories: [Category]) -> Bool {

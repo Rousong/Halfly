@@ -46,12 +46,29 @@ struct Portrait: View {
 }
 
 struct Cover<Content: View>: View {
-    let kind: Kind
+    let cover: BookCover
     @ViewBuilder var content: Content
 
+    @ViewBuilder private var background: some View {
+        switch cover {
+        case .art(let art):
+            Image(art.rawValue).resizable()
+        case .photo(let data):
+            Color.white.overlay(alignment: .trailing) {
+                if let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                        .mask(LinearGradient(stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .black.opacity(0.18), location: 0.26),
+                            .init(color: .black, location: 0.55)
+                        ], startPoint: .leading, endPoint: .trailing))
+                }
+            }
+        }
+    }
+
     var body: some View {
-        Image(kind == .home ? "Home" : "Trip")
-            .resizable().aspectRatio(2, contentMode: .fit).accessibilityHidden(true)
+        background.aspectRatio(2, contentMode: .fit).accessibilityHidden(true)
             .overlay(alignment: .leading) {
                 VStack(alignment: .leading, spacing: 9) { content }
                     .lineLimit(1).minimumScaleFactor(0.55)

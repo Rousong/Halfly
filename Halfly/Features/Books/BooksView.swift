@@ -46,7 +46,7 @@ struct BooksView: View {
                         }.padding(.bottom, 6)
                         ForEach(Kind.allCases, id: \.self) { kind in
                             Button { create(kind) } label: {
-                                Cover(kind: kind) {
+                                Cover(cover: kind.defaultCover) {
                                     Text(kind.rawValue + "账本").font(.title.bold())
                                     Text(kind == .home ? "房租、买菜和日常" : "车票、住宿和聚餐").font(.subheadline)
                                     Label("创建", systemImage: "plus").font(.subheadline.bold())
@@ -63,7 +63,7 @@ struct BooksView: View {
                         Text("我的账本").font(.largeTitle.bold())
                         ForEach(library.books) { book in
                             NavigationLink(value: book.id) {
-                                Cover(kind: book.kind) {
+                                Cover(cover: book.displayCover) {
                                     Text("\(book.kind.rawValue) · \(book.people.count) 人").font(.subheadline)
                                     Text(book.name).font(.title2.bold())
                                     Text(money(book.total)).font(.system(.title, design: .rounded).bold())

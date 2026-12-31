@@ -24,7 +24,7 @@ struct Backup: Codable {
     private static func valid(_ book: Book) -> Bool {
         let indices = book.people.indices
         guard indices.count >= 2, Set(book.people).count == indices.count,
-              !book.people.contains(""), !book.name.isEmpty, Category.valid(book.categories),
+              !book.people.contains(""), !book.name.isEmpty, book.displayCover.isValid, Category.valid(book.categories),
               Set(book.expenses.map(\.id)).count == book.expenses.count,
               Set(book.payments.map(\.id)).count == book.payments.count else { return false }
 

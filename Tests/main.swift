@@ -185,3 +185,28 @@ corrupt = family
 corrupt.expenses[0].category = Category(.tag, name: " ")
 try reject([corrupt])
 print("通过：旧版分类、家庭常用分类、同类与跨类型账本隔离、重名和空分类、历史结清保护、保存与恢复")
+
+precondition(family.cover == nil && family.displayCover == .art(.home))
+precondition(trip.cover == nil && trip.displayCover == .art(.trip))
+let assets = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    .appending(path: "Halfly/Resources/Assets.xcassets")
+for art in CoverArt.allCases {
+    let source = try Data(contentsOf: assets.appending(path: "\(art.rawValue).imageset/\(art.rawValue).jpg"))
+    guard let photo = BookCover.fromPhoto(source) else { fatalError("无法处理图片：\(art)") }
+    family.cover = .art(art)
+    trip.cover = photo
+    try Archive.save([family, trip], to: file)
+    let books = try Archive.load(file)
+    let recovered = try Backup.read(JSONEncoder().encode(Backup(books: books)))
+    precondition(recovered.books == [family, trip])
+    precondition(recovered.books[0].displayCover == .art(art) && recovered.books[1].displayCover == photo)
+}
+let invalidPhoto = Data("invalid".utf8)
+precondition(BookCover.fromPhoto(invalidPhoto) == nil)
+corrupt = home
+corrupt.cover = .photo(invalidPhoto)
+try reject([corrupt])
+guard case .photo(let jpeg) = trip.cover else { fatalError("未保存自选照片") }
+corrupt.cover = .photo(jpeg.prefix(jpeg.count / 2))
+try reject([corrupt])
+print("通过：旧账本默认封面、内置插画与自选照片、独立保存与备份恢复、拒绝无效图片")

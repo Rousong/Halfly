@@ -24,7 +24,7 @@ struct BookView: View {
         let groups = Dictionary(grouping: items) { Calendar.current.startOfDay(for: $0.date) }
         ScrollView {
             LazyVStack(spacing: 18) {
-                Cover(kind: book.kind) {
+                Cover(cover: book.displayCover) {
                     Text(monthOnly ? "本月支出" : "累计支出").font(.subheadline.weight(.medium))
                     Text(money(items.reduce(0) { $0 + $1.amount }))
                         .font(.system(size: 34, weight: .bold, design: .rounded))

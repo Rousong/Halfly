@@ -44,7 +44,7 @@ struct BackupSection: View {
         } header: {
             Text("数据管理")
         } footer: {
-            Text("备份包含所有账本，文件未加密，请妥善保管。")
+            Text("备份包含所有账本和自选封面照片，文件未加密，请妥善保管。")
         }
         .listRowInsets(SettingsView.insets)
         .fileExporter(isPresented: $exporting, document: Backup(books: library.books),
